@@ -51,7 +51,17 @@ def offer_copy(text):
     _rescue=(window,GLib.timeout_add(8000,expire))
 
 def final_only_factory():
-    cls=original_factory()
+    import gi
+    gi.require_version("IBus","1.0")
+    from gi.repository import IBus
+    class FocusEngine(original_factory()):
+        def do_process_key_event(self,keyval,keycode,state):
+            # A standalone Alt release can move focus to the application menu.
+            if (self._session is not None and self._cfg.shortcut_hold=="Alt_R"
+                    and keyval==IBus.KEY_Alt_R and state & IBus.ModifierType.RELEASE_MASK):
+                return True
+            return super().do_process_key_event(keyval,keycode,state)
+    cls=FocusEngine
     def preview(self,text):
         if text in ('🎤 正在聆听…','⏳ 正在识别…'):
             if not self._stop_requested:
@@ -69,8 +79,7 @@ def final_only_factory():
         set_recording(value)
         if not value: status()
     engine.controller.set_recording=recording
-    # Start composition only when the complete result is available.
-    from gi.repository import IBus
+    # Commit once without starting a temporary composition.
     def commit_final(self,value):
         text=value.get_text()
         generation=_generation
@@ -89,14 +98,11 @@ def final_only_factory():
                 if window!=codex_paste.target():
                     failed()
                     return
-            self.update_preedit_text_with_mode(value,len(text),True,IBus.PreeditFocusMode.CLEAR)
             IBus.Engine.commit_text(self,value)
         except Exception:
             engine.logger.warning("commit failed")
             failed()
             return
-        # A cleanup failure does not invalidate an already dispatched commit.
-        self.update_preedit_text(IBus.Text.new_from_string(""),0,False)
         engine.logger.info("final commit sent length=%d",len(text))
     cls.commit_text=commit_final
     switch=cls._switch_engine

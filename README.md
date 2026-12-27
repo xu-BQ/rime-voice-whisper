@@ -2,15 +2,17 @@
 
 **说话声音很小也能听写，支持气声耳语输入。** 像贴近耳边说悄悄话一样，轻轻用气流咬字，尽量让每个字的发音清楚。即使不明显振动声带，也可以尝试用这种方式输入。单纯吹气没有形成字音时，无法可靠识别。
 
-[下载完整安装包](https://github.com/xu-BQ/rime-voice-whisper/releases/download/v1.0.2/rime-voice-whisper-1.0.2-full.zip) · [中文使用教程](使用教程.md) · [发布与校验文件](https://github.com/xu-BQ/rime-voice-whisper/releases/latest)
+[下载完整安装包](https://github.com/xu-BQ/rime-voice-whisper/releases/download/v1.0.3/rime-voice-whisper-1.0.3-full.zip) · [中文使用教程](使用教程.md) · [发布与校验文件](https://github.com/xu-BQ/rime-voice-whisper/releases/latest)
 
 按住 **右 Alt**，等绿色「可以说话」出现，轻声说完再松开。最终文字一次性填入当前输入框。按 **Esc** 取消。
 
 适合 Ubuntu 24.04 LTS、x86_64、GNOME、IBus、PipeWire 和有内置模拟麦克风的笔记本。目标机型为惠普战 66，其他声卡需要验证。项目名中的 Whisper 指耳语场景，在线服务是火山引擎豆包流式语音识别 2.0，本机备用识别使用 SenseVoice。
 
+这一版减少听写结束时输入框失焦的情况。通过 IBus 直接提交最终文字，省去临时预编辑。听写时由语音引擎处理收到的右 Alt 松键事件，降低误触菜单的可能。
+
 正常出字时不再弹出「复制本次」。检测到焦点切换导致粘贴取消、剪贴板被抢占或写入报错时，按钮显示 8 秒。点击后回到输入框按 Ctrl+V。部分软件没有写入回执，静默丢字时可能不会提示。
 
-## 安装 1.0.2
+## 安装 1.0.3
 
 1. 下载完整包或 GitHub 的 Source code (zip)，解压后进入含有 install.sh 的文件夹。
 2. 在文件夹空白处右键打开终端，用日常登录账户运行以下命令。**不要给整个脚本加 sudo。**
