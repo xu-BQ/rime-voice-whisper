@@ -1,0 +1,25 @@
+name: Build and publish installer
+on:
+  push:
+    tags: ['v1.0.0']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build from tracked files and verified upstream assets
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+          /usr/bin/python3 package_release.py
+          (cd dist && sha256sum -c SHA256SUMS)
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Rime Voice Whisper $GITHUB_REF_NAME · 气声耳语输入" --notes-file RELEASE.md
