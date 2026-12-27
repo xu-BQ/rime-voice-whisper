@@ -1,0 +1,14 @@
+Package: rime-voice-ibus
+Priority: optional
+Section: utils
+Maintainer: Rime Voice contributors <rime-voice@example.com>
+Architecture: all
+Version: 0.1.0
+Depends: python3 (>= 3.10), python3-gi, gir1.2-ibus-1.0, ibus (>= 1.5), libx11-6, pipewire-bin | pulseaudio-utils | alsa-utils
+Recommends: gnome-settings-daemon, gir1.2-gtk-3.0, libnotify-bin
+Description: Voice input IBus engine using Volcengine Doubao streaming ASR 2.0
+ A small IBus voice-input engine designed to sit alongside Rime (中州韵) on
+ Ubuntu 24.04. It streams microphone audio to Volcengine Doubao streaming
+ ASR 2.0, shows partial text as IBus preedit, commits the final transcript,
+ and switches back to the previous input method. Supports a configurable
+ toggle shortcut and (on X11) a global hold-to-talk shortcut.

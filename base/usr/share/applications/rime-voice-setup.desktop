@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Rime Voice 设置
+Name[en]=Rime Voice Settings
+Comment=配置 Rime Voice 语音输入
+Comment[en]=Configure Rime Voice voice input
+Exec=/usr/bin/rime-voice gui
+Icon=audio-input-microphone
+Terminal=false
+Categories=Settings;Utility;
+StartupNotify=true

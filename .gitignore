@@ -1,0 +1,16 @@
+/resources/
+/dist/
+/build/
+__pycache__/
+*.pyc
+*.log
+*.wav
+*.npz
+*.onnx
+*.whl
+*.deb
+.env*
+config.json
+听写设置.json
+内置麦克风校准.json
+desk-scores.json

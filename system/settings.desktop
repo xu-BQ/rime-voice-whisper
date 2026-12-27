@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=语音输入设置
+Comment=右 Alt 听写、麦克风试音、常用词与本机纠错
+Exec=/usr/bin/python3 "@PANEL@"
+Icon=audio-input-microphone
+Terminal=false
+Categories=Utility;Accessibility;
+StartupNotify=false

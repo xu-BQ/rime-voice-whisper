@@ -1,0 +1,15 @@
+[Unit]
+Description=Rime Voice final text only
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+StartLimitIntervalSec=0
+
+[Service]
+Environment=GDK_BACKEND=x11
+ExecStartPre=/usr/bin/ibus address
+ExecStart=/usr/bin/python3 %h/.local/share/rime-voice-hold/final_only.py
+Restart=on-failure
+RestartSec=4
+
+[Install]
+WantedBy=graphical-session.target

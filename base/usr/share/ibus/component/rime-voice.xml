@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component>
+  <name>org.freedesktop.IBus.RimeVoice</name>
+  <description>Rime Voice IBus Component</description>
+  <exec>/usr/bin/rime-voice engine</exec>
+  <version>0.1.0</version>
+  <author>Rime Voice contributors</author>
+  <license>MIT</license>
+  <textdomain>rime-voice</textdomain>
+  <engines>
+    <engine>
+      <name>rime-voice</name>
+      <language>zh</language>
+      <license>MIT</license>
+      <author>Rime Voice contributors</author>
+      <icon>audio-input-microphone</icon>
+      <layout>default</layout>
+      <longname>语音输入 (Rime Voice)</longname>
+      <description>Volcengine Doubao streaming ASR 2.0 voice input</description>
+      <rank>50</rank>
+      <symbol>音</symbol>
+    </engine>
+  </engines>
+</component>

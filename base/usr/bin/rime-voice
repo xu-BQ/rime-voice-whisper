@@ -1,0 +1,25 @@
+#!/usr/bin/python3
+"""Launcher for Rime Voice (works for /usr and ~/.local installs)."""
+
+import os
+import sys
+
+
+def _main() -> int:
+    here = os.path.dirname(os.path.realpath(__file__))
+    prefix = os.path.dirname(here)
+    candidates = [
+        os.path.join(prefix, "lib", "rime-voice"),
+        "/usr/lib/rime-voice",
+    ]
+    for path in candidates:
+        if os.path.isdir(path):
+            sys.path.insert(0, path)
+            break
+    from rime_voice.cli import main
+
+    return main()
+
+
+if __name__ == "__main__":
+    raise SystemExit(_main())
