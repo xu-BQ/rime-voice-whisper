@@ -19,7 +19,8 @@ def target():
     hint=ClassHint()
     if not x.XGetClassHint(d,win,c.byref(hint)):return None
     try:
-        if hint.cls and hint.name and c.string_at(hint.cls)==b'Chatgpt' and b'/Codex)' in c.string_at(hint.name):
+        if hint.cls and c.string_at(hint.cls).lower() in {
+                b'chatgpt', b'codex', b'google-chrome', b'chromium', b'wechat', b'wechatapp', b'weixin'}:
             return win.value
     finally:
         if hint.name:x.XFree(P(hint.name))
@@ -35,7 +36,7 @@ def paste(window,text):
         log.info('preserving non-text clipboard')
         return False
     old=cb.wait_for_text() if image is None else None
-    if ok and old is None and image is None:return False
+    if ok and atoms and old is None and image is None:return False
     if target()!=window:return False
     cb.set_text(text,-1)
     Gdk.Display.get_default().sync()
