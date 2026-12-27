@@ -1,7 +1,7 @@
 name: Build and publish installer
 on:
   push:
-    tags: ['v1.0.1']
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
 permissions:
   contents: write
@@ -16,10 +16,14 @@ jobs:
       - name: Build from tracked files and verified upstream assets
         run: |
           test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+          grep -Fq "rime-voice-whisper-$(cat VERSION)-full.zip" README.md
+          grep -Fq "rime-voice-whisper-$(cat VERSION)-full.zip" RELEASE.md
+          grep -Fq "$(cat VERSION)" 使用教程.md
           /usr/bin/python3 package_release.py
           (cd dist && sha256sum -c SHA256SUMS)
+          cmp 使用教程.md dist/Guide-zh-CN.md
       - name: Publish release assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Rime Voice Whisper $GITHUB_REF_NAME · 修复听写后不出字" --notes-file RELEASE.md
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Rime Voice Whisper $GITHUB_REF_NAME" --notes-file RELEASE.md
