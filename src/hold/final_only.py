@@ -14,6 +14,7 @@ def status(stop=None):
     except Exception:
         logging.exception('Voice indicator unavailable')
 _rescue=None
+_generation=0
 def dismiss():
     global _rescue
     if _rescue:
@@ -54,6 +55,8 @@ def final_only_factory():
     def preview(self,text):
         if text in ('🎤 正在聆听…','⏳ 正在识别…'):
             if not self._stop_requested:
+                global _generation
+                _generation+=1
                 dismiss()
                 self._voice_window=codex_paste.target()
             if not self._stop_requested and self._session is not None:
@@ -70,16 +73,29 @@ def final_only_factory():
     from gi.repository import IBus
     def commit_final(self,value):
         text=value.get_text()
-        try:offer_copy(text)
-        except Exception:engine.logger.warning("copy button unavailable")
+        generation=_generation
+        def failed():
+            if generation!=_generation:return
+            try:offer_copy(text)
+            except Exception:engine.logger.warning("copy button unavailable")
         window=getattr(self,"_voice_window",None)
-        if window:
-            if window!=codex_paste.target():
-                engine.notify("焦点已改变，未粘贴听写结果。")
-                return
-            if codex_paste.paste(window,text):return
-        self.update_preedit_text_with_mode(value,len(text),True,IBus.PreeditFocusMode.CLEAR)
-        IBus.Engine.commit_text(self,value)
+        try:
+            if window:
+                if window!=codex_paste.target():
+                    failed()
+                    return
+                if codex_paste.paste(window,text,failed):return
+                # Clipboard checks can run a nested event loop.
+                if window!=codex_paste.target():
+                    failed()
+                    return
+            self.update_preedit_text_with_mode(value,len(text),True,IBus.PreeditFocusMode.CLEAR)
+            IBus.Engine.commit_text(self,value)
+        except Exception:
+            engine.logger.warning("commit failed")
+            failed()
+            return
+        # A cleanup failure does not invalidate an already dispatched commit.
         self.update_preedit_text(IBus.Text.new_from_string(""),0,False)
         engine.logger.info("final commit sent length=%d",len(text))
     cls.commit_text=commit_final

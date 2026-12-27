@@ -26,7 +26,7 @@ def target():
         if hint.name:x.XFree(P(hint.name))
         if hint.cls:x.XFree(P(hint.cls))
     return None
-def paste(window,text):
+def paste(window,text,on_failure=None):
     from gi.repository import Gtk,Gdk
     if not window or window!=target():return False
     cb=Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
@@ -48,14 +48,26 @@ def paste(window,text):
             if old is not None or image is not None:cb.store()
         return False
     def send():
-        if target()==window and cb.wait_for_text()==text:
-            ctrl=x.XKeysymToKeycode(d,0xffe3)
-            v=x.XKeysymToKeycode(d,ord('v'))
-            for key,pressed in [(ctrl,1),(v,1),(v,0),(ctrl,0)]:
-                xt.XTestFakeKeyEvent(d,key,pressed,U(0))
-            x.XFlush(d)
+        sent=False
+        try:
+            if cb.wait_for_text()==text and target()==window:
+                ctrl=x.XKeysymToKeycode(d,0xffe3)
+                v=x.XKeysymToKeycode(d,ord('v'))
+                if ctrl and v:
+                    # Always issue both releases, even if a press failed.
+                    results=[xt.XTestFakeKeyEvent(d,key,pressed,U(0))
+                             for key,pressed in [(ctrl,1),(v,1),(v,0),(ctrl,0)]]
+                    x.XFlush(d)
+                    sent=all(results)
+        except Exception:
+            log.warning('paste dispatch failed')
+        if sent:
             log.info('paste dispatched length=%d',len(text))
-        GLib.timeout_add(550,restore)
+            GLib.timeout_add(550,restore)
+        else:
+            try:restore()
+            finally:
+                if on_failure:on_failure()
         return False
     GLib.timeout_add(100,send)
     return True
