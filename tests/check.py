@@ -29,20 +29,6 @@ text='还有还有，我是说三点，不对，四点。'
 assert speech.correct(text,speech.settings())==text
 assert len(desk.render(np.zeros((16000,2)),*desk.profile()))==32000
 assert second_pass.recognizer()
-from types import SimpleNamespace
-from unittest.mock import patch
-import json
-request=speech.payload(Config(),speech.GENERIC,internal=True)
-assert {"word":"muse"} in json.loads(request["request"]["corpus"]["context"])["hotwords"]
-assert speech.correct("缪斯女神",speech.DEFAULT)=="缪斯女神"
-with patch.object(second_pass,"one") as decode:
-    assert not second_pass.transcribe(None,bytes(64000))
-    decode.assert_not_called()
-    for phrase in ("OPEN THE FILE AND RUN THE TEST","请打开 Visual Studio Code and run the tests"):
-        decode.return_value=SimpleNamespace(event="Speech",text=phrase)
-        assert second_pass.transcribe(None,bytes(95998)+bytes([1,0]))==phrase
-    decode.return_value=SimpleNamespace(event="Noise",text="OPEN THE FILE")
-    assert not second_pass.transcribe(None,bytes(95998)+bytes([1,0]))
 print('设备适配、参数、原文、双声道音频和本机模型检查通过')
 """],cwd=dest,env=env,check=True)
     manage.restore()

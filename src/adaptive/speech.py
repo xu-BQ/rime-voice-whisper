@@ -9,7 +9,7 @@ import gate
 
 LOG=logging.getLogger("rime_voice.adaptive")
 SETTINGS=Path.home()/".config/rime-voice/听写设置.json"
-GENERIC=["Codex","muse","ChatGPT","Claude Code","Gemini","DeepSeek","GitHub","Python","Ubuntu","Type-C","Rime","API","MCP"]
+GENERIC=["Codex","ChatGPT","Claude Code","Gemini","DeepSeek","GitHub","Python","Ubuntu","Type-C","Rime","API","MCP"]
 DEFAULT={"话筒":"internal","热词":GENERIC,"本机纠错":{},"空结果本机复核":True}
 
 def settings():
